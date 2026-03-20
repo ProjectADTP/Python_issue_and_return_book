@@ -17,27 +17,49 @@ def add_book(book_name, author, year, library):
             print("Изменение отменено!")
             return
         else:
-            library[book_name] = {"author": author, "year": year, "available": None}
+            current_availability = library[book_name].get("available")
+            library[book_name] = {"author": author, "year": year, "available": current_availability}
             print("Информация о книге обновлена!")
             return
 
     library[book_name] = {"author": author, "year": year, "available": None}
     print(f"Книга \"{book_name}\" успешно добавлена в библиотеку!")
 
-    return
+
+def try_change_available_status(book_name, library):
+    while True:
+        answer = input(f"Статус наличия книги \"{book_name}\" не определён!\n"
+              "Желаете его изменить? (yes/no): ")
+        if answer == YES:
+            set_available_status(book_name, library)
+            return True
+        elif answer == NO:
+            return False
+        else:
+            print("Введите корректный ответ (yes/no)")
+
+
+def set_available_status(book_name, library):
+    while True:
+        answer = input(f"Какой статус наличия книги установить? (yes/no): ")
+        if answer == YES:
+            library[book_name]["available"] = True
+            return
+        elif answer == NO:
+            library[book_name]["available"] = False
+            return
+        else:
+            print("Введите корректный ответ(yes/no)")
 
 
 def _update_book_availability(book_name, library, available):
     if not check_book_in_library(book_name, library):
         return False
 
-    current_status = library[book_name]["available"]
-
-    if current_status is None:
-        print(f"Статус наличия книги \"{book_name}\" не определён!")
+    if library[book_name]["available"] is None and not try_change_available_status(book_name, library):
         return False
 
-    if current_status == available:
+    if library[book_name]["available"] == available:
         action = "в библиотеке" if available else "выдана"
         print(f"Книга \"{book_name}\" уже {action}!")
         return False
@@ -149,13 +171,13 @@ def program():
     book_list_view(library)
 
     remove_book("Абоба", library)
-    remove_book("Гарри Поттер и Тайная комната", library)
+    remove_book("Преступление и наказание", library)
     book_list_view(library)
 
     issue_book("Aboba", library)
     return_book("Aboba", library)
-    issue_book("Гарри Поттер и философский камень", library)
-    return_book("Гарри Поттер и философский камень", library)
+    issue_book("Гарри Поттер и Тайная комната", library)
+    return_book("Гарри Поттер и Тайная комната", library)
     issue_book("Властелин колец", library)
     issue_book("Властелин колец", library)
     return_book("Властелин колец", library)
