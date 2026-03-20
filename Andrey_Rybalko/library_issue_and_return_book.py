@@ -1,0 +1,164 @@
+YES = "yes"
+NO = "no"
+
+def book_list_view(current_library):
+    if not current_library:
+        print("Библиотека пуста!")
+    else:
+        print("В библиотеке имеются следующие книги: " + ", ".join(book for book in current_library.keys()))
+
+
+def add_book(book_name, author, year, library):
+    if not validate_book_data(book_name, author, year):
+        return
+
+    if book_name in library:
+        if not can_update_info(book_name):
+            print("Изменение отменено!")
+            return
+        else:
+            library[book_name] = {"author": author, "year": year, "available": None}
+            print("Информация о книге обновлена!")
+            return
+
+    library[book_name] = {"author": author, "year": year, "available": None}
+    print(f"Книга \"{book_name}\" успешно добавлена в библиотеку!")
+
+    return
+
+
+def _update_book_availability(book_name, library, available):
+    if not check_book_in_library(book_name, library):
+        return False
+
+    current_status = library[book_name]["available"]
+
+    if current_status is None:
+        print(f"Статус наличия книги \"{book_name}\" не определён!")
+        return False
+
+    if current_status == available:
+        action = "в библиотеке" if available else "выдана"
+        print(f"Книга \"{book_name}\" уже {action}!")
+        return False
+
+    library[book_name]["available"] = available
+    action = "возвращена" if available else "выдана"
+
+    print(f"Книга \"{book_name}\" {action}!")
+    return True
+
+
+def issue_book(book_name, library):
+    _update_book_availability(book_name, library, False)
+
+
+def return_book(book_name, library):
+    _update_book_availability(book_name, library, True)
+
+
+def check_book_in_library(book_name, library):
+    if book_name in library:
+        return True
+    print(f"Книги \"{book_name}\" нет в библиотеке!")
+    return False
+
+
+def remove_book(book_name, library):
+    if check_book_in_library(book_name, library):
+        del library[book_name]
+
+        print(f"Книга \"{book_name}\" успешно удалена из библиотеки!")
+
+
+def can_update_info(book_name):
+    while True:
+        answer = input(
+            f"Книга \"{book_name}\" уже имеется в библиотеке!\n"
+            "Желаете обновить информацию о ней? (yes/no): "
+        ).lower()
+        if answer == YES:
+            return True
+        elif answer == NO:
+            return False
+        else:
+            print("Введите корректный ответ(yes/no)")
+
+
+def validate_book_data(book_name, author, year):
+    if not isinstance(book_name, str) or not book_name.strip():
+        print("Ошибка! Название должно быть строкой!")
+        return False
+
+    if not isinstance(author, str) or not author.strip():
+        print("Ошибка! Автор должен быть строкой!")
+        return False
+
+    if not isinstance(year, int) or year < 0:
+        print("Ошибка! Год должен быть положительным числом!")
+        return False
+
+    return True
+
+
+def get_library():
+    library = {
+        "Преступление и наказание": {
+            "author": "Фёдор Достоевский",
+            "year": 1866,
+            "available": True,
+        },
+        "Война и мир": {
+            "author": "Лев Толстой",
+            "year": 1869,
+            "available": True,
+        },
+        "Мастер и Маргарита": {
+            "author": "Михаил Булгаков",
+            "year": 1967,
+            "available": False,
+        },
+        "1984": {
+            "author": "Джордж Оруэлл",
+            "year": 1949,
+            "available": True,
+        },
+        "Гарри Поттер и философский камень": {
+            "author": "Дж. К. Роулинг",
+            "year": 1997,
+            "available": True,
+        },
+        "Властелин колец": {
+            "author": "Дж. Р. Р. Толкин",
+            "year": 1954,
+            "available": True,
+        },
+    }
+
+    return library
+
+
+def program():
+    library = get_library()
+    book_list_view(library)
+
+    add_book("Гарри Поттер и философский камень", "Дж. К. Роулинг", 1111, library)
+    book_list_view(library)
+
+    add_book("Гарри Поттер и Тайная комната", "Дж. К. Роулинг", 1998, library)
+    book_list_view(library)
+
+    remove_book("Абоба", library)
+    remove_book("Гарри Поттер и Тайная комната", library)
+    book_list_view(library)
+
+    issue_book("Aboba", library)
+    return_book("Aboba", library)
+    issue_book("Гарри Поттер и философский камень", library)
+    return_book("Гарри Поттер и философский камень", library)
+    issue_book("Властелин колец", library)
+    issue_book("Властелин колец", library)
+    return_book("Властелин колец", library)
+    return_book("Властелин колец", library)
+
+program()
